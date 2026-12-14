@@ -1,0 +1,132 @@
+{
+  "snapshotId": "63b7d293027d4244a602c37cfbd6d30e",
+  "eligible": 259,
+  "placed": 256,
+  "omitted": 3,
+  "coverage_pct": 98.84,
+  "is_valid": true,
+  "total_hard_defects": 0,
+  "hard_defects": {
+    "duplicate_targets": 0,
+    "ineligible_targets": 0,
+    "body_outside_view": 0,
+    "body_outside_sheet": 0,
+    "leader_outside_view": 0,
+    "leader_outside_sheet": 0,
+    "off_anchor": 0,
+    "bad_attachment": 0,
+    "body_model_overlaps": 0,
+    "body_existing_overlaps": 0,
+    "body_body_overlaps": 0,
+    "leader_own_body": 0,
+    "leader_other_body": 0,
+    "leader_existing_contacts": 0,
+    "leader_leader_intersections": 0
+  },
+  "soft_metrics": {
+    "leaders_touching_other_geometry": 164,
+    "mean_leader_length_mm": 13.3,
+    "p95_leader_length_mm": 31.65,
+    "max_leader_length_mm": 155.63,
+    "mean_bends": 0.4,
+    "horizontal_landing_pct": 86.81
+  },
+  "solver_stats": {
+    "bundles_detected": 44,
+    "bundles_placed": 41,
+    "elements_in_bundles": 153,
+    "elements_single": 96,
+    "elements_rescued": 7,
+    "elements_omitted": 3
+  },
+  "ai_strategist": {
+    "enabled": true,
+    "provider_base_url": "https://api.groq.com/openai/v1",
+    "model": "qwen/qwen3.8-27b",
+    "fallback_reason": null,
+    "clusters_inspected": 8,
+    "calls_made": 8,
+    "calls_accepted": 5,
+    "calls_rejected_by_gate": 0,
+    "calls_failed": 3,
+    "prompt_tokens": 4043,
+    "completion_tokens": 438,
+    "total_tokens": 4481,
+    "estimated_cost_usd": 0.002143,
+    "elapsed_sec": 5.271,
+    "decisions_sample": [
+      {
+        "bundle": "B040_H",
+        "status": "failed",
+        "error": "ValidationError: 1 validation error for StrategistDecision\npreferred_sides.0\n  Input should be 'left', 'right', 'bottom' or 'top' [type=literal_error, input_value='above', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error"
+      },
+      {
+        "bundle": "B038_H",
+        "status": "failed",
+        "error": "ValidationError: 1 validation error for StrategistDecision\npreferred_sides.1\n  Input should be 'left', 'right', 'bottom' or 'top' [type=literal_error, input_value='above', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error"
+      },
+      {
+        "bundle": "B030_V",
+        "status": "accepted",
+        "rationale": "The current strategy has excessive leader model hits (113) and long leaders (39.5mm), so independent reflow is required to place tags into the abundant free space on the left and right to minimize collisions.",
+        "action": "independent_reflow",
+        "old_placed": 5,
+        "new_placed": 5,
+        "old_cost": 2231.7,
+        "new_cost": 502.3
+      },
+      {
+        "bundle": "B015_V",
+        "status": "accepted",
+        "rationale": "The current strategy has excessive leader model hits (99) and long mean leader length (41.8mm), so independent reflow is required to place tags into the abundant free pockets on the left and right to minimize collisions and leader length.",
+        "action": "independent_reflow",
+        "old_placed": 6,
+        "new_placed": 6,
+        "old_cost": 2032.8,
+        "new_cost": 227.4
+      },
+      {
+        "bundle": "B001_V",
+        "status": "accepted",
+        "rationale": "The current strategy has excessive leader model hits (97) and long mean leader length (42.3mm), so independent reflow is required to place tags into the abundant free space on the left and right to minimize collisions.",
+        "action": "independent_reflow",
+        "old_placed": 6,
+        "new_placed": 6,
+        "old_cost": 1999.9,
+        "new_cost": 409.1
+      },
+      {
+        "bundle": "B029_V",
+        "status": "accepted",
+        "rationale": "The current strategy has excessive leader model hits (91), so independent reflow is required to place tags into the abundant free space on the left and right to minimize collisions.",
+        "action": "independent_reflow",
+        "old_placed": 6,
+        "new_placed": 6,
+        "old_cost": 1809.6,
+        "new_cost": 1104.8
+      },
+      {
+        "bundle": "B019_V",
+        "status": "accepted",
+        "rationale": "The current strategy has excessive leader model hits (90) and long leaders (35.2mm), so independent reflow is required to place tags into the abundant free space on the left and right to minimize collisions.",
+        "action": "independent_reflow",
+        "old_placed": 6,
+        "new_placed": 6,
+        "old_cost": 1831.3,
+        "new_cost": 1102.1
+      },
+      {
+        "bundle": "B016_V",
+        "status": "failed",
+        "error": "ValidationError: 1 validation error for StrategistDecision\npreferred_sides.1\n  Input should be 'left', 'right', 'bottom' or 'top' [type=literal_error, input_value='above', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+    ]
+  },
+  "timing_sec": {
+    "load": 0.06,
+    "solve": 14.201,
+    "validate": 0.294,
+    "total": 14.555
+  },
+  "mode": "hybrid"
+}

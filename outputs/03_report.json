@@ -1,0 +1,49 @@
+{
+  "snapshotId": "63b7d293027d4244a602c37cfbd6d30e",
+  "eligible": 259,
+  "placed": 256,
+  "omitted": 3,
+  "coverage_pct": 98.84,
+  "is_valid": true,
+  "total_hard_defects": 0,
+  "hard_defects": {
+    "duplicate_targets": 0,
+    "ineligible_targets": 0,
+    "body_outside_view": 0,
+    "body_outside_sheet": 0,
+    "leader_outside_view": 0,
+    "leader_outside_sheet": 0,
+    "off_anchor": 0,
+    "bad_attachment": 0,
+    "body_model_overlaps": 0,
+    "body_existing_overlaps": 0,
+    "body_body_overlaps": 0,
+    "leader_own_body": 0,
+    "leader_other_body": 0,
+    "leader_existing_contacts": 0,
+    "leader_leader_intersections": 0
+  },
+  "soft_metrics": {
+    "leaders_touching_other_geometry": 172,
+    "mean_leader_length_mm": 16.24,
+    "p95_leader_length_mm": 47.07,
+    "max_leader_length_mm": 155.63,
+    "mean_bends": 0.48,
+    "horizontal_landing_pct": 91.1
+  },
+  "solver_stats": {
+    "bundles_detected": 44,
+    "bundles_placed": 41,
+    "elements_in_bundles": 153,
+    "elements_single": 96,
+    "elements_rescued": 7,
+    "elements_omitted": 3
+  },
+  "timing_sec": {
+    "load": 0.063,
+    "solve": 9.828,
+    "validate": 0.257,
+    "total": 10.148
+  },
+  "mode": "deterministic"
+}
