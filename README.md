@@ -26,16 +26,15 @@ uv sync --extra dev
 uv run pytest -q
 ```
 
-**Deterministic mode (100% local, no API key needed):**
+**Default run (`hybrid` — uses LLM if `LLM_API_KEY` is set, otherwise automatically falls back to pure Python):**
 ```bash
-uv run bes-placer path/to/03_snapshot.zip -o outputs/03_result.json --report outputs/03_report.json
-uv run bes-placer path/to/02_snapshot.zip -o outputs/02_result.json --report outputs/02_report.json
+cp .env.example .env   # optional: set LLM_BASE_URL, LLM_API_KEY, LLM_MODEL (never commit .env)
+uv run bes-placer path/to/03_snapshot.zip -o outputs/03_hybrid_result.json --report outputs/03_hybrid_report.json
 ```
 
-**Hybrid AI mode (Qwen via Groq / DashScope / OpenRouter / Ollama):**
+**Force local-only mode (never calls any external API even if a key is present):**
 ```bash
-cp .env.example .env   # set LLM_BASE_URL, LLM_API_KEY, LLM_MODEL (never commit .env)
-uv run bes-placer path/to/03_snapshot.zip --mode hybrid -o outputs/03_hybrid_result.json --report outputs/03_hybrid_report.json
+uv run bes-placer path/to/02_snapshot.zip --mode deterministic -o outputs/02_result.json --report outputs/02_report.json
 ```
 
 ## Results & Output Mapping

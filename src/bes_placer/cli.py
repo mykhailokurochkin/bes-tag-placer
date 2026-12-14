@@ -28,9 +28,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--mode",
-        choices=["deterministic", "hybrid"],
-        default="deterministic",
-        help="Solver mode: deterministic (local only) or hybrid (with LLM strategist)",
+        choices=["hybrid", "deterministic"],
+        default="hybrid",
+        help="Solver mode: hybrid (default — uses LLM if LLM_API_KEY is set, else falls back to Python) or deterministic (local only)",
     )
     parser.add_argument(
         "--max-ai-clusters",
