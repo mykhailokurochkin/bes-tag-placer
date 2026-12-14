@@ -9,7 +9,7 @@ from pathlib import Path
 
 from bes_placer.ai_strategist import refine_with_ai_strategist
 from bes_placer.loader import load_challenge
-from bes_placer.solver import solve_baseline, solve_deterministic
+from bes_placer.solver import solve_deterministic
 from bes_placer.validator import validate_result
 
 
@@ -28,9 +28,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--mode",
-        choices=["baseline", "deterministic", "hybrid"],
+        choices=["deterministic", "hybrid"],
         default="deterministic",
-        help="Solver mode (default: deterministic)",
+        help="Solver mode: deterministic (local only) or hybrid (with LLM strategist)",
     )
     parser.add_argument(
         "--max-ai-clusters",
@@ -51,17 +51,13 @@ def main(argv: list[str] | None = None) -> int:
     t_load = time.perf_counter() - t0
 
     t1 = time.perf_counter()
-    solver_stats: dict = {}
+    state = solve_deterministic(challenge)
     ai_report_dict: dict | None = None
-    if args.mode == "baseline":
-        result = solve_baseline(challenge)
-    else:
-        state = solve_deterministic(challenge)
-        if args.mode == "hybrid":
-            ai_rep = refine_with_ai_strategist(state, max_clusters=args.max_ai_clusters)
-            ai_report_dict = ai_rep.to_dict()
-        solver_stats = state.stats
-        result = state.to_result()
+    if args.mode == "hybrid":
+        ai_rep = refine_with_ai_strategist(state, max_clusters=args.max_ai_clusters)
+        ai_report_dict = ai_rep.to_dict()
+    solver_stats = state.stats
+    result = state.to_result()
     t_solve = time.perf_counter() - t1
 
     t2 = time.perf_counter()

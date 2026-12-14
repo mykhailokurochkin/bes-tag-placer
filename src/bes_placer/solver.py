@@ -1,9 +1,9 @@
-"""Multi-stage geometric placement solver (Baseline v1 + Full Deterministic v2).
+"""Multi-stage geometric placement solver.
 
-Stages in Deterministic v2:
+Stages:
 1. Parallel bundle detection & crossing-free Inline/Staircase group placement.
 2. Constrained-first single-element placement with anchor-segment optimization.
-3. Wide-radius rescue + bump-and-relocate pass for omitted elements.
+3. Wide-radius free-slot rescue + bump-and-relocate pass for dense zones.
 """
 
 from __future__ import annotations
@@ -19,7 +19,6 @@ from bes_placer.grouping import (
     detect_bundles,
     find_best_bundle_layout,
 )
-from bes_placer.router import route_orthogonal_astar
 from bes_placer.models import (
     Bounds,
     Challenge,
@@ -381,106 +380,8 @@ def _bump_and_relocate_rescue(
     return False
 
 
-def _astar_rescue_placement(
-    index: ViewportSpatialIndex,
-    element: Element,
-    tag_size: TagSize,
-) -> CandidatePlacement | None:
-    """Use orthogonal A* routing to reach nearby dynamically-free slots through crowded zones."""
-    anchors = sample_anchors(element, max_points=7)
-    slots = index.get_static_free_slots(tag_size)
-    if not anchors or not slots:
-        return None
-
-    import numpy as np
-
-    slot_arr = np.asarray(slots, dtype=np.float64)
-    anc_arr = np.asarray(anchors, dtype=np.float64)
-    cx = slot_arr[:, 0] + tag_size.width * 0.5
-    cy = slot_arr[:, 1] + tag_size.height * 0.5
-    dx = cx[:, None] - anc_arr[None, :, 0]
-    dy = cy[:, None] - anc_arr[None, :, 1]
-    d2 = dx * dx + dy * dy
-    min_anc_idx = np.argmin(d2, axis=1)
-    min_d2 = d2[np.arange(len(slots)), min_anc_idx]
-
-    order = np.argsort(min_d2)
-    best: CandidatePlacement | None = None
-    free_checked = 0
-
-    for si in order[:3500]:
-        pos = slots[int(si)]
-        box = tag_bounds(pos, tag_size)
-        if not index.is_box_dynamically_free(box, clearance=0.05):
-            continue
-        free_checked += 1
-        if free_checked > 22:
-            break
-
-        anc = anchors[int(min_anc_idx[si])]
-        bcx = pos[0] + tag_size.width * 0.5
-        bcy = pos[1] + tag_size.height * 0.5
-        sides = (
-            ("left" if anc[0] <= bcx else "right"),
-            ("bottom" if anc[1] <= bcy else "top"),
-        )
-        for side in sides:
-            routed = route_orthogonal_astar(
-                index, anc, box, side, element.id, step=2.5, pad_mm=24.0
-            )
-            if routed is None:
-                continue
-            leader, hits, length = routed
-            cost = _score_candidate(leader, hits, length, side)
-            if best is None or cost < best.cost:
-                best = CandidatePlacement(
-                    position=pos,
-                    leader=leader,
-                    box=box,
-                    model_hits=hits,
-                    leader_length=length,
-                    cost=cost,
-                )
-                if hits <= 2 and length <= 55.0:
-                    return best
-
-    return best
-
-
-def solve_baseline(challenge: Challenge) -> PlacementResult:
-    """Baseline v1 solver: single-element constrained-first placement (no grouping)."""
-    cat_sizes = {c.id: c.tagSize for c in challenge.settings.categories}
-    eligible = challenge.eligible_elements()
-
-    by_vp: dict[str, list[Element]] = {}
-    for el in eligible:
-        by_vp.setdefault(el.viewportId or "__sheet__", []).append(el)
-
-    all_placements: list[Placement] = []
-    for vid, els in by_vp.items():
-        index = ViewportSpatialIndex(challenge, vid)
-        ordered = sorted(
-            els,
-            key=lambda e: (
-                1 if (e.anchorRegion and e.anchorRegion.segments) else 0,
-                element_orientation(e)[1],
-                e.id,
-            ),
-        )
-        for el in ordered:
-            cand = find_best_single_placement(index, el, cat_sizes[el.categoryId])
-            if cand is not None:
-                all_placements.append(commit_candidate(index, el, cand).placement)
-
-    return PlacementResult(
-        schemaVersion=challenge.snapshot.schemaVersion,
-        snapshotId=challenge.snapshot.snapshotId,
-        placements=all_placements,
-    )
-
-
 def solve_deterministic(challenge: Challenge) -> SolveState:
-    """Full Deterministic v2 solver: bundles (Inline/Staircase) + singles + rescue."""
+    """Multi-stage deterministic solver: bundles (Inline/Staircase) + singles + rescue."""
     cat_sizes = {c.id: c.tagSize for c in challenge.settings.categories}
     eligible = challenge.eligible_elements()
 
@@ -540,7 +441,7 @@ def solve_deterministic(challenge: Challenge) -> SolveState:
             else:
                 still_unplaced.append(el)
 
-        # Stage 3: Wide Rescue + A* Multi-Bend Routing + Bump-and-Relocate for stuck elements
+        # Stage 3: Wide Rescue + Bump-and-Relocate for stuck elements
         final_unplaced: list[Element] = []
         for el in still_unplaced:
             cand = find_best_single_placement(
@@ -548,11 +449,6 @@ def solve_deterministic(challenge: Challenge) -> SolveState:
             )
             if cand is not None:
                 commit_candidate(index, el, cand)
-                state.stats["elements_rescued"] += 1
-                continue
-            astar_cand = _astar_rescue_placement(index, el, cat_sizes[el.categoryId])
-            if astar_cand is not None:
-                commit_candidate(index, el, astar_cand)
                 state.stats["elements_rescued"] += 1
                 continue
             if _bump_and_relocate_rescue(index, el, cat_sizes):

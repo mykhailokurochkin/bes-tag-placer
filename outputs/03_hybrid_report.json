@@ -24,12 +24,12 @@
     "leader_leader_intersections": 0
   },
   "soft_metrics": {
-    "leaders_touching_other_geometry": 164,
-    "mean_leader_length_mm": 13.3,
-    "p95_leader_length_mm": 31.65,
-    "max_leader_length_mm": 155.63,
-    "mean_bends": 0.4,
-    "horizontal_landing_pct": 86.81
+    "leaders_touching_other_geometry": 161,
+    "mean_leader_length_mm": 11.5,
+    "p95_leader_length_mm": 29.07,
+    "max_leader_length_mm": 54.0,
+    "mean_bends": 0.38,
+    "horizontal_landing_pct": 86.03
   },
   "solver_stats": {
     "bundles_detected": 44,
@@ -46,29 +46,39 @@
     "fallback_reason": null,
     "clusters_inspected": 8,
     "calls_made": 8,
-    "calls_accepted": 5,
+    "calls_accepted": 8,
     "calls_rejected_by_gate": 0,
-    "calls_failed": 3,
-    "prompt_tokens": 4043,
-    "completion_tokens": 438,
-    "total_tokens": 4481,
-    "estimated_cost_usd": 0.002143,
-    "elapsed_sec": 5.271,
+    "calls_failed": 0,
+    "prompt_tokens": 6072,
+    "completion_tokens": 692,
+    "total_tokens": 6764,
+    "estimated_cost_usd": 0.003259,
+    "elapsed_sec": 6.877,
     "decisions_sample": [
       {
         "bundle": "B040_H",
-        "status": "failed",
-        "error": "ValidationError: 1 validation error for StrategistDecision\npreferred_sides.0\n  Input should be 'left', 'right', 'bottom' or 'top' [type=literal_error, input_value='above', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error"
+        "status": "accepted",
+        "rationale": "The current inline strategy produces excessive leader length (107.5mm) and model hits (273), so independent reflow into the abundant top and left free space is required to optimize placement.",
+        "action": "independent_reflow",
+        "old_placed": 3,
+        "new_placed": 3,
+        "old_cost": 5236.4,
+        "new_cost": 447.2
       },
       {
         "bundle": "B038_H",
-        "status": "failed",
-        "error": "ValidationError: 1 validation error for StrategistDecision\npreferred_sides.1\n  Input should be 'left', 'right', 'bottom' or 'top' [type=literal_error, input_value='above', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error"
+        "status": "accepted",
+        "rationale": "The current inline strategy results in excessive leader model hits (112) and long leaders (66.1mm), so independent reflow is required to place tags into the abundant free space on the right and above to minimize collisions.",
+        "action": "independent_reflow",
+        "old_placed": 2,
+        "new_placed": 2,
+        "old_cost": 2148.2,
+        "new_cost": 206.2
       },
       {
         "bundle": "B030_V",
         "status": "accepted",
-        "rationale": "The current strategy has excessive leader model hits (113) and long leaders (39.5mm), so independent reflow is required to place tags into the abundant free space on the left and right to minimize collisions.",
+        "rationale": "The current strategy has excessive leader model hits (113) and long mean leader length (39.5mm), so independent reflow is required to place tags into the abundant free pockets on the left and right to minimize collisions.",
         "action": "independent_reflow",
         "old_placed": 5,
         "new_placed": 5,
@@ -78,7 +88,7 @@
       {
         "bundle": "B015_V",
         "status": "accepted",
-        "rationale": "The current strategy has excessive leader model hits (99) and long mean leader length (41.8mm), so independent reflow is required to place tags into the abundant free pockets on the left and right to minimize collisions and leader length.",
+        "rationale": "The current strategy has excessive leader model hits (99) and long mean leader length (41.8mm), so independent reflow is required to place tags into the abundant free space on both sides to minimize collisions and leader length.",
         "action": "independent_reflow",
         "old_placed": 6,
         "new_placed": 6,
@@ -88,7 +98,7 @@
       {
         "bundle": "B001_V",
         "status": "accepted",
-        "rationale": "The current strategy has excessive leader model hits (97) and long mean leader length (42.3mm), so independent reflow is required to place tags into the abundant free space on the left and right to minimize collisions.",
+        "rationale": "The current strategy has excessive leader model hits (97) and long mean leader length (42.3mm), so independent reflow is required to place tags into the abundant free pockets on the left and right to minimize collisions.",
         "action": "independent_reflow",
         "old_placed": 6,
         "new_placed": 6,
@@ -98,7 +108,7 @@
       {
         "bundle": "B029_V",
         "status": "accepted",
-        "rationale": "The current strategy has excessive leader model hits (91), so independent reflow is required to place tags into the abundant free space on the left and right to minimize collisions.",
+        "rationale": "The current strategy has excessive leader model hits (91), so independent reflow is required to place tags into the abundant free space on the right and left to minimize collisions.",
         "action": "independent_reflow",
         "old_placed": 6,
         "new_placed": 6,
@@ -113,20 +123,25 @@
         "old_placed": 6,
         "new_placed": 6,
         "old_cost": 1831.3,
-        "new_cost": 1102.1
+        "new_cost": 1066.3
       },
       {
         "bundle": "B016_V",
-        "status": "failed",
-        "error": "ValidationError: 1 validation error for StrategistDecision\npreferred_sides.1\n  Input should be 'left', 'right', 'bottom' or 'top' [type=literal_error, input_value='above', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error"
+        "status": "accepted",
+        "rationale": "The current strategy has excessive leader model hits (81), so independent reflow is required to place tags into the abundant free space on the right and above to minimize collisions.",
+        "action": "independent_reflow",
+        "old_placed": 6,
+        "new_placed": 6,
+        "old_cost": 1624.7,
+        "new_cost": 1214.4
       }
     ]
   },
   "timing_sec": {
-    "load": 0.06,
-    "solve": 14.201,
-    "validate": 0.294,
-    "total": 14.555
+    "load": 0.058,
+    "solve": 15.475,
+    "validate": 0.254,
+    "total": 15.786
   },
   "mode": "hybrid"
 }
